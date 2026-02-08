@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+
+<title>Physics Playground - Learn Physics!</title> 
+
+<style>
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  touch-action: none;
+}
+
+canvas {
+  display: block;
+}
+
+/* Educational Panel */
+.education-panel {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  background: rgba(15, 15, 35, 0.95);
+  padding: 20px;
+  border-radius: 15px;
+  border: 3px solid rgba(0, 212, 255, 0.5);
+  box-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
+  max-width: 350px;
+  z-index: 100;
+  pointer-events: auto;
+  transition: all 0.3s ease;
+}
+
+.education-panel.collapsed {
+  padding: 15px;
+  max-width: 200px;
+}
+
+.education-panel.collapsed .panel-content {
+  display: none;
+}
+
+.education-panel h2 {
+  margin: 0 0 15px 0;
+  color: #00d4ff;
+  font-size: 22px;
+  text-align: center;
+  text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.education-panel.collapsed h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.collapse-icon {
+  font-size: 18px;
+  transition: transform 0.3s ease;
+}
+
+.education-panel.collapsed .collapse-icon {
+  transform: rotate(180deg);
+}
+
+.lesson-select {
+  margin-bottom: 15px;
+}
+
+.lesson-select label {
+  color: #aaa;
+  font-size: 13px;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.lesson-select select {
+  width: 100%;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.5);
+  border: 2px solid rgba(0, 212, 255, 0.3);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.lesson-select select:focus {
+  outline: none;
+  border-color: rgba(0, 212, 255, 0.7);
+}
+
+.lesson-info {
+  background: rgba(0, 212, 255, 0.1);
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  border-left: 4px solid #00d4ff;
+}
+
+.lesson-info h3 {
+  margin: 0 0 10px 0;
+  color: #00d4ff;
+  font-size: 16px;
+}
+
+.lesson-info p {
+  margin: 0;
+  color: #ddd;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.experiment-controls {
+  margin-top: 15px;
+}
+
+.control-group {
+  margin-bottom: 15px;
+}
+
+.control-label {
+  color: #00d4ff;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.control-value {
+  color: #fff;
+  font-size: 16px;
+  background: rgba(0, 212, 255, 0.2);
+  padding: 4px 10px;
+  border-radius: 5px;
+}
+
+.slider-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.slider-label {
+  color: #aaa;
+  font-size: 11px;
+  min-width: 35px;
+}
+
+input[type="range"] {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(135deg, #00d4ff, #0080ff);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.8);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(135deg, #00d4ff, #0080ff);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.8);
+}
+
+.btn {
+  padding: 10px 16px;
+  font-size: 13px;
+  background: linear-gradient(135deg, #00d4ff, #0080ff);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+  width: 100%;
+  margin-top: 10px;
+  pointer-events: auto;
+  transition: transform 0.1s;
+}
+
+.btn:hover {
+  transform: scale(1.02);
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn.secondary {
+  background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+  box-shadow: 0 0 15px rgba(255, 107, 107, 0.3);
+}
+
+.btn.secondary:hover {
+  box-shadow: 0 0 20px rgba(255, 107, 107, 0.5);
+}
+
+/* Fun Facts Panel */
+.fun-fact {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 15, 35, 0.95);
+  padding: 15px 25px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 215, 0, 0.5);
+  box-shadow: 0 0 25px rgba(255, 215, 0, 0.3);
+  max-width: 500px;
+  text-align: center;
+  z-index: 100;
+  pointer-events: auto;
+  transition: all 0.3s ease;
+}
+
+.fun-fact.hidden {
+  display: none;
+}
+
+.fun-fact-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.fun-fact-title {
+  color: #ffd700;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.close-fact {
+  background: none;
+  border: none;
+  color: #ffd700;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 0;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+.close-fact:hover {
+  opacity: 1;
+}
+
+.fun-fact-text {
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Stats Display */
+.stats-display {
+  position: fixed;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 15, 35, 0.9);
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 2px solid rgba(0, 212, 255, 0.3);
+  display: flex;
+  gap: 20px;
+  z-index: 100;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.stats-display.collapsed {
+  padding: 8px 15px;
+}
+
+.stats-display.collapsed .stat-item {
+  display: none;
+}
+
+.stats-display.collapsed::after {
+  content: "📊 Stats";
+  color: #00d4ff;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-label {
+  color: #aaa;
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+
+.stat-value {
+  color: #00d4ff;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* Graph Panel */
+.graph-panel {
+  position: fixed;
+  bottom: 20px;
+  right: 15px;
+  background: rgba(15, 15, 35, 0.95);
+  padding: 15px;
+  border-radius: 12px;
+  border: 2px solid rgba(0, 212, 255, 0.3);
+  box-shadow: 0 0 25px rgba(0, 212, 255, 0.2);
+  z-index: 100;
+  pointer-events: auto;
+  transition: all 0.3s ease;
+}
+
+.graph-panel.collapsed {
+  padding: 10px 15px;
+}
+
+.graph-panel.collapsed canvas {
+  display: none;
+}
+
+.graph-panel h3 {
+  margin: 0 0 10px 0;
+  color: #00d4ff;
+  font-size: 14px;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.graph-panel.collapsed h3 {
+  margin: 0;
+}
+
+#graphCanvas {
+  display: block;
+  border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+  .education-panel {
+    max-width: calc(100% - 30px);
+    font-size: 12px;
+  }
+  
+  .stats-display {
+    font-size: 11px;
+    padding: 8px 15px;
+    gap: 15px;
+  }
+  
+  .fun-fact {
+    max-width: calc(100% - 30px);
+    font-size: 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="stats-display" id="statsDisplay">
+  <div class="stat-item">
+    <div class="stat-label">Objects</div>
+    <div class="stat-value" id="objectCount">0</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Speed</div>
+    <div class="stat-value" id="avgSpeed">0 m/s</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Energy</div>
+    <div class="stat-value" id="totalEnergy">0 J</div>
+  </div>
+</div>
+
+<div class="education-panel" id="educationPanel">
+  <h2 id="panelTitle">
+    <span>🔬 Physics Lab</span>
+    <span class="collapse-icon">▼</span>
+  </h2>
+  
+  <div class="panel-content">
+    <div class="lesson-select">
+      <label>Choose Your Experiment:</label>
+      <select id="lessonSelector">
+        <option value="gravity">🌍 Gravity & Free Fall</option>
+        <option value="friction">🛑 Friction & Motion</option>
+        <option value="bounce">⚡ Elasticity & Bouncing</option>
+        <option value="mass">⚖️ Mass & Weight</option>
+        <option value="pendulum">⏰ Pendulum & Oscillation</option>
+        <option value="collision">💥 Collisions & Momentum</option>
+      </select>
+    </div>
+    
+    <div class="lesson-info" id="lessonInfo">
+      <h3>🌍 Gravity</h3>
+      <p>Gravity pulls everything down! Change gravity to see how objects fall faster or slower on different planets.</p>
+    </div>
+    
+    <div class="experiment-controls">
+      <div class="control-group">
+        <div class="control-label">
+          <span id="controlLabel1">Gravity</span>
+          <span class="control-value" id="controlValue1">0.5</span>
+        </div>
+        <div class="slider-container">
+          <span class="slider-label">Low</span>
+          <input type="range" id="control1" min="0" max="20" step="1" value="5">
+          <span class="slider-label">High</span>
+        </div>
+      </div>
+      
+      <div class="control-group" id="control2Group">
+        <div class="control-label">
+          <span id="controlLabel2">Friction</span>
+          <span class="control-value" id="controlValue2">0.99</span>
+        </div>
+        <div class="slider-container">
+          <span class="slider-label">Low</span>
+          <input type="range" id="control2" min="90" max="100" step="1" value="99">
+          <span class="slider-label">High</span>
+        </div>
+      </div>
+      
+      <button class="btn" id="spawnBtn">🎾 Spawn Object</button>
+      <button class="btn secondary" id="clearBtn">🗑️ Clear All</button>
+    </div>
+  </div>
+</div>
+
+<div class="graph-panel collapsed" id="graphPanel">
+  <h3 id="graphTitle">
+    <span>📊 Real-Time Graphs</span>
+    <span class="collapse-icon">▼</span>
+  </h3>
+  <canvas id="graphCanvas" width="300" height="200"></canvas>
+</div>
+
+<div class="fun-fact" id="funFact">
+  <div class="fun-fact-header">
+    <div class="fun-fact-title">💡 Did You Know?</div>
+    <button class="close-fact" id="closeFact">×</button>
+  </div>
+  <div class="fun-fact-text" id="funFactText">
+    On the Moon, gravity is 6 times weaker than on Earth! You could jump 6 times higher! 🌙
+  </div>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const graphCanvas = document.getElementById("graphCanvas");
+const graphCtx = graphCanvas.getContext("2d");
+
+// Graph data
+const graphData = {
+  speed: [],
+  energy: [],
+  maxPoints: 100
+};
+
+// Educational content
+const lessons = {
+  gravity: {
+    title: "🌍 Gravity & Free Fall",
+    description: "Gravity pulls everything down! Change gravity to see how objects fall faster or slower on different planets.",
+    funFact: "On the Moon, gravity is 6 times weaker than on Earth! You could jump 6 times higher! 🌙",
+    controls: [
+      { label: "Gravity", min: 0, max: 20, step: 1, default: 5, format: (v) => (v/10).toFixed(1) },
+      { label: "Air Resistance", min: 90, max: 100, step: 1, default: 99, format: (v) => (v/100).toFixed(2) }
+    ],
+    objectType: "ball"
+  },
+  friction: {
+    title: "🛑 Friction & Motion",
+    description: "Friction is the force that slows things down. Without friction, objects would slide forever! Try different surfaces.",
+    funFact: "Ice has very low friction - that's why ice skating is so fun and slippery! ⛸️",
+    controls: [
+      { label: "Friction", min: 80, max: 100, step: 1, default: 95, format: (v) => (v/100).toFixed(2) },
+      { label: "Surface Angle", min: 0, max: 45, step: 5, default: 0, format: (v) => v + "°" }
+    ],
+    objectType: "box"
+  },
+  bounce: {
+    title: "⚡ Elasticity & Bouncing",
+    description: "Some objects bounce high, others don't! Elasticity measures how bouncy something is.",
+    funFact: "A super ball can bounce up to 92% of its drop height! That's super elastic! 🏀",
+    controls: [
+      { label: "Gravity", min: 0, max: 20, step: 1, default: 5, format: (v) => (v/10).toFixed(1) },
+      { label: "Bounciness", min: 0, max: 100, step: 5, default: 70, format: (v) => (v/100).toFixed(2) }
+    ],
+    objectType: "ball"
+  },
+  mass: {
+    title: "⚖️ Mass & Weight",
+    description: "Mass is how much stuff is in an object. Heavier objects have more mass and fall differently!",
+    funFact: "In space, you're weightless but your mass stays the same! Mass never changes! 🚀",
+    controls: [
+      { label: "Gravity", min: 0, max: 20, step: 1, default: 5, format: (v) => (v/10).toFixed(1) },
+      { label: "Object Mass", min: 1, max: 10, step: 1, default: 3, format: (v) => v + " kg" }
+    ],
+    objectType: "ball"
+  },
+  pendulum: {
+    title: "⏰ Pendulum & Oscillation",
+    description: "A pendulum swings back and forth in a regular pattern. Gravity and length control how fast it swings!",
+    funFact: "Grandfather clocks use pendulums to keep perfect time! The longer the pendulum, the slower it swings. 🕰️",
+    controls: [
+      { label: "Gravity", min: 0, max: 20, step: 1, default: 5, format: (v) => (v/10).toFixed(1) },
+      { label: "String Length", min: 50, max: 300, step: 10, default: 150, format: (v) => v + " px" }
+    ],
+    objectType: "pendulum"
+  },
+  collision: {
+    title: "💥 Collisions & Momentum",
+    description: "When objects collide, they transfer energy! Momentum = mass × velocity. Watch how objects bounce off each other!",
+    funFact: "Newton's Cradle shows conservation of momentum - energy passes through the balls! 🎱",
+    controls: [
+      { label: "Gravity", min: 0, max: 20, step: 1, default: 5, format: (v) => (v/10).toFixed(1) },
+      { label: "Elasticity", min: 0, max: 100, step: 5, default: 80, format: (v) => (v/100).toFixed(2) }
+    ],
+    objectType: "ball"
+  }
+};
+
+let currentLesson = "gravity";
+let objects = [];
+let gravity = 0.5;
+let friction = 0.99;
+let bounce = 0.7;
+let objectMass = 3;
+let pendulumLength = 150;
+
+let time = 0;
+const sparkles = [];
+
+const mouse = { x: 0, y: 0, px: 0, py: 0, down: false };
+
+// Physics object classes
+class Ball {
+  constructor(x, y, mass = 2) {
+    this.x = x;
+    this.y = y;
+    this.oldX = x;
+    this.oldY = y;
+    this.radius = 15 + mass * 3;
+    this.mass = mass;
+    this.bounce = bounce;
+    this.color = `hsl(${Math.random() * 360}, 80%, 60%)`;
+  }
+  
+  update() {
+    const vx = (this.x - this.oldX) * friction;
+    const vy = (this.y - this.oldY) * friction;
+    this.oldX = this.x;
+    this.oldY = this.y;
+    this.x += vx;
+    this.y += vy + gravity * this.mass;
+    
+    // Wall collisions with proper bounce
+    if (this.x - this.radius < 0) {
+      this.x = this.radius;
+      this.oldX = this.x + vx * this.bounce;
+      this.createSparkles();
+    }
+    if (this.x + this.radius > canvas.width) {
+      this.x = canvas.width - this.radius;
+      this.oldX = this.x + vx * this.bounce;
+      this.createSparkles();
+    }
+    if (this.y + this.radius > canvas.height) {
+      this.y = canvas.height - this.radius;
+      this.oldY = this.y + vy * this.bounce;
+      this.createSparkles();
+    }
+    if (this.y - this.radius < 0) {
+      this.y = this.radius;
+      this.oldY = this.y - vy * this.bounce;
+    }
+  }
+  
+  draw() {
+    const gradient = ctx.createRadialGradient(
+      this.x - this.radius/3, this.y - this.radius/3, 0,
+      this.x, this.y, this.radius
+    );
+    gradient.addColorStop(0, 'rgba(255, 255, 255, 0.8)');
+    gradient.addColorStop(1, this.color);
+    
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    ctx.fill();
+    
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  
+  getSpeed() {
+    const vx = this.x - this.oldX;
+    const vy = this.y - this.oldY;
+    return Math.sqrt(vx * vx + vy * vy);
+  }
+  
+  getEnergy() {
+    return 0.5 * this.mass * Math.pow(this.getSpeed(), 2);
+  }
+  
+  createSparkles() {
+    for (let i = 0; i < 5; i++) {
+      sparkles.push(new Sparkle(this.x, this.y));
+    }
+  }
+  
+  applyForce(fx, fy) {
+    this.oldX -= fx / this.mass;
+    this.oldY -= fy / this.mass;
+  }
+}
+
+class Box {
+  constructor(x, y, mass = 2) {
+    this.x = x;
+    this.y = y;
+    this.oldX = x;
+    this.oldY = y;
+    this.width = 40 + mass * 5;
+    this.height = 40 + mass * 5;
+    this.mass = mass;
+    this.rotation = 0;
+    this.rotationSpeed = 0;
+    this.color = `hsl(${Math.random() * 360}, 70%, 50%)`;
+  }
+  
+  update() {
+    const vx = (this.x - this.oldX) * friction;
+    const vy = (this.y - this.oldY) * friction;
+    this.oldX = this.x;
+    this.oldY = this.y;
+    this.x += vx;
+    this.y += vy + gravity * this.mass;
+    
+    this.rotationSpeed *= friction;
+    this.rotation += this.rotationSpeed;
+    
+    const halfW = this.width / 2;
+    const halfH = this.height / 2;
+    
+    if (this.x - halfW < 0) {
+      this.x = halfW;
+      this.oldX = this.x + vx * 0.5;
+      this.rotationSpeed = -vx * 0.02;
+    }
+    if (this.x + halfW > canvas.width) {
+      this.x = canvas.width - halfW;
+      this.oldX = this.x + vx * 0.5;
+      this.rotationSpeed = vx * 0.02;
+    }
+    if (this.y + halfH > canvas.height) {
+      this.y = canvas.height - halfH;
+      this.oldY = this.y + vy * 0.3;
+      this.rotationSpeed += vx * 0.01;
+    }
+  }
+  
+  draw() {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rotation);
+    
+    const gradient = ctx.createLinearGradient(
+      -this.width/2, -this.height/2,
+      this.width/2, this.height/2
+    );
+    gradient.addColorStop(0, this.color);
+    gradient.addColorStop(1, 'rgba(0, 0, 0, 0.3)');
+    
+    ctx.fillStyle = gradient;
+    ctx.fillRect(-this.width/2, -this.height/2, this.width, this.height);
+    
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-this.width/2, -this.height/2, this.width, this.height);
+    
+    ctx.restore();
+  }
+  
+  getSpeed() {
+    const vx = this.x - this.oldX;
+    const vy = this.y - this.oldY;
+    return Math.sqrt(vx * vx + vy * vy);
+  }
+  
+  getEnergy() {
+    return 0.5 * this.mass * Math.pow(this.getSpeed(), 2);
+  }
+  
+  applyForce(fx, fy) {
+    this.oldX -= fx / this.mass;
+    this.oldY -= fy / this.mass;
+  }
+}
+
+class Pendulum {
+  constructor(x, y) {
+    this.anchorX = x;
+    this.anchorY = y;
+    this.length = pendulumLength;
+    this.angle = Math.PI / 4;
+    this.angleVel = 0;
+    this.angleAcc = 0;
+    this.bobRadius = 20;
+    this.mass = 2;
+    this.color = `hsl(${Math.random() * 360}, 80%, 60%)`;
+    this.x = this.anchorX + this.length * Math.sin(this.angle);
+    this.y = this.anchorY + this.length * Math.cos(this.angle);
+  }
+  
+  update() {
+    this.angleAcc = (-gravity * Math.sin(this.angle)) / (this.length / 10);
+    this.angleVel += this.angleAcc;
+    this.angleVel *= 0.999;
+    this.angle += this.angleVel;
+    
+    this.x = this.anchorX + this.length * Math.sin(this.angle);
+    this.y = this.anchorY + this.length * Math.cos(this.angle);
+  }
+  
+  draw() {
+    // String
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(this.anchorX, this.anchorY);
+    ctx.lineTo(this.x, this.y);
+    ctx.stroke();
+    
+    // Anchor point
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+    ctx.beginPath();
+    ctx.arc(this.anchorX, this.anchorY, 5, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Bob
+    const gradient = ctx.createRadialGradient(
+      this.x - this.bobRadius/3, this.y - this.bobRadius/3, 0,
+      this.x, this.y, this.bobRadius
+    );
+    gradient.addColorStop(0, 'rgba(255, 255, 255, 0.8)');
+    gradient.addColorStop(1, this.color);
+    
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.bobRadius, 0, Math.PI * 2);
+    ctx.fill();
+    
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  
+  getSpeed() {
+    return Math.abs(this.angleVel * this.length);
+  }
+  
+  getEnergy() {
+    const h = this.length * (1 - Math.cos(this.angle));
+    const pe = this.mass * gravity * h;
+    const ke = 0.5 * this.mass * Math.pow(this.getSpeed(), 2);
+    return pe + ke;
+  }
+  
+  applyForce(fx, fy) {
+    const dx = this.x - this.anchorX;
+    const dy = this.y - this.anchorY;
+    const force = (fx * dy - fy * dx) / (this.length * this.length);
+    this.angleVel += force * 0.1;
+  }
+}
+
+class Sparkle {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.size = Math.random() * 3 + 1;
+    this.life = 1;
+    this.vx = (Math.random() - 0.5) * 3;
+    this.vy = (Math.random() - 0.5) * 3;
+    this.color = `hsl(${Math.random() * 60 + 170}, 100%, 70%)`;
+  }
+  
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    this.life -= 0.02;
+    this.size *= 0.98;
+  }
+  
+  draw() {
+    ctx.fillStyle = this.color;
+    ctx.globalAlpha = this.life;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
+
+// Initialize
+function init() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  updateStats();
+}
+
+// Spawn object based on current lesson
+function spawnObject() {
+  const lesson = lessons[currentLesson];
+  
+  const x = canvas.width / 2 + (Math.random() - 0.5) * 200;
+  const y = 100;
+  
+  let newObject = null;
+  
+  if (lesson.objectType === "ball") {
+    newObject = new Ball(x, y, objectMass);
+    newObject.bounce = bounce;
+  } else if (lesson.objectType === "box") {
+    newObject = new Box(x, y, objectMass);
+  } else if (lesson.objectType === "pendulum") {
+    newObject = new Pendulum(canvas.width / 2, 100);
+  }
+  
+  if (newObject) {
+    objects.push(newObject);
+    updateStats();
+  }
+}
+
+// Update stats display
+function updateStats() {
+  document.getElementById('objectCount').textContent = objects.length;
+  
+  let avgSpeed = 0;
+  let totalEnergy = 0;
+  
+  if (objects.length > 0) {
+    avgSpeed = objects.reduce((sum, obj) => sum + obj.getSpeed(), 0) / objects.length;
+    document.getElementById('avgSpeed').textContent = (avgSpeed * 5).toFixed(1);
+    
+    totalEnergy = objects.reduce((sum, obj) => sum + obj.getEnergy(), 0);
+    document.getElementById('totalEnergy').textContent = Math.round(totalEnergy);
+  } else {
+    document.getElementById('avgSpeed').textContent = '0';
+    document.getElementById('totalEnergy').textContent = '0';
+  }
+  
+  // Update graph data
+  graphData.speed.push(avgSpeed * 5);
+  graphData.energy.push(totalEnergy);
+  
+  if (graphData.speed.length > graphData.maxPoints) {
+    graphData.speed.shift();
+    graphData.energy.shift();
+  }
+  
+  drawGraph();
+}
+
+// Draw graph
+function drawGraph() {
+  const width = graphCanvas.width;
+  const height = graphCanvas.height;
+  const padding = 30;
+  const graphWidth = width - padding * 2;
+  const graphHeight = height - padding * 2;
+  
+  graphCtx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+  graphCtx.fillRect(0, 0, width, height);
+  
+  // Grid lines
+  graphCtx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+  graphCtx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const y = padding + (graphHeight / 5) * i;
+    graphCtx.beginPath();
+    graphCtx.moveTo(padding, y);
+    graphCtx.lineTo(width - padding, y);
+    graphCtx.stroke();
+  }
+  
+  // Draw speed line
+  if (graphData.speed.length > 1) {
+    const maxSpeed = Math.max(...graphData.speed, 10);
+    graphCtx.strokeStyle = '#00d4ff';
+    graphCtx.lineWidth = 2;
+    graphCtx.beginPath();
+    
+    graphData.speed.forEach((speed, index) => {
+      const x = padding + (graphWidth / graphData.maxPoints) * index;
+      const y = padding + graphHeight - (speed / maxSpeed) * graphHeight;
+      
+      if (index === 0) {
+        graphCtx.moveTo(x, y);
+      } else {
+        graphCtx.lineTo(x, y);
+      }
+    });
+    
+    graphCtx.stroke();
+  }
+  
+  // Draw energy line
+  if (graphData.energy.length > 1) {
+    const maxEnergy = Math.max(...graphData.energy, 10);
+    graphCtx.strokeStyle = '#ffd700';
+    graphCtx.lineWidth = 2;
+    graphCtx.beginPath();
+    
+    graphData.energy.forEach((energy, index) => {
+      const x = padding + (graphWidth / graphData.maxPoints) * index;
+      const y = padding + graphHeight - (energy / maxEnergy) * graphHeight;
+      
+      if (index === 0) {
+        graphCtx.moveTo(x, y);
+      } else {
+        graphCtx.lineTo(x, y);
+      }
+    });
+    
+    graphCtx.stroke();
+  }
+  
+  // Labels
+  graphCtx.fillStyle = '#00d4ff';
+  graphCtx.font = '11px Arial';
+  graphCtx.fillText('Speed', padding + 5, padding + 15);
+  
+  graphCtx.fillStyle = '#ffd700';
+  graphCtx.fillText('Energy', padding + 5, padding + 30);
+  
+  // Axes
+  graphCtx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+  graphCtx.lineWidth = 2;
+  graphCtx.beginPath();
+  graphCtx.moveTo(padding, padding);
+  graphCtx.lineTo(padding, height - padding);
+  graphCtx.lineTo(width - padding, height - padding);
+  graphCtx.stroke();
+}
+
+// Change lesson
+function changeLesson(lessonKey) {
+  currentLesson = lessonKey;
+  const lesson = lessons[lessonKey];
+  
+  document.getElementById('lessonInfo').innerHTML = `
+    <h3>${lesson.title}</h3>
+    <p>${lesson.description}</p>
+  `;
+  
+  document.getElementById('funFactText').textContent = lesson.funFact;
+  
+  // Update controls
+  lesson.controls.forEach((control, index) => {
+    const controlNum = index + 1;
+    const slider = document.getElementById(`control${controlNum}`);
+    const label = document.getElementById(`controlLabel${controlNum}`);
+    const value = document.getElementById(`controlValue${controlNum}`);
+    const group = document.getElementById(`control${controlNum}Group`);
+    
+    if (control && group) {
+      group.style.display = 'block';
+      label.textContent = control.label;
+      slider.min = control.min;
+      slider.max = control.max;
+      slider.step = control.step;
+      slider.value = control.default;
+      value.textContent = control.format(control.default);
+      
+      updatePhysicsFromSliders();
+    }
+  });
+  
+  objects = [];
+  updateStats();
+}
+
+// Update physics from sliders
+function updatePhysicsFromSliders() {
+  const lesson = lessons[currentLesson];
+  const control1Val = parseFloat(document.getElementById('control1').value);
+  const control2Val = parseFloat(document.getElementById('control2').value);
+  
+  switch(currentLesson) {
+    case 'gravity':
+      gravity = control1Val / 10;
+      friction = control2Val / 100;
+      break;
+    case 'friction':
+      friction = control1Val / 100;
+      break;
+    case 'bounce':
+      gravity = control1Val / 10;
+      bounce = control2Val / 100;
+      objects.forEach(obj => { if (obj.bounce !== undefined) obj.bounce = bounce; });
+      break;
+    case 'mass':
+      gravity = control1Val / 10;
+      objectMass = control2Val;
+      break;
+    case 'pendulum':
+      gravity = control1Val / 10;
+      pendulumLength = control2Val;
+      objects.forEach(obj => { if (obj.length !== undefined) obj.length = pendulumLength; });
+      break;
+    case 'collision':
+      gravity = control1Val / 10;
+      bounce = control2Val / 100;
+      objects.forEach(obj => { if (obj.bounce !== undefined) obj.bounce = bounce; });
+      break;
+  }
+}
+
+// Event listeners
+document.getElementById('lessonSelector').addEventListener('change', (e) => {
+  changeLesson(e.target.value);
+});
+
+document.getElementById('control1').addEventListener('input', (e) => {
+  const lesson = lessons[currentLesson];
+  document.getElementById('controlValue1').textContent = lesson.controls[0].format(parseFloat(e.target.value));
+  updatePhysicsFromSliders();
+});
+
+document.getElementById('control2').addEventListener('input', (e) => {
+  const lesson = lessons[currentLesson];
+  if (lesson.controls[1]) {
+    document.getElementById('controlValue2').textContent = lesson.controls[1].format(parseFloat(e.target.value));
+    updatePhysicsFromSliders();
+  }
+});
+
+document.getElementById('spawnBtn').addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  spawnObject();
+});
+
+document.getElementById('clearBtn').addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  objects = [];
+  sparkles.length = 0;
+  graphData.speed = [];
+  graphData.energy = [];
+  updateStats();
+});
+
+document.getElementById('closeFact').addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  document.getElementById('funFact').classList.add('hidden');
+});
+
+// Panel collapse functionality
+document.getElementById('panelTitle').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const panel = document.getElementById('educationPanel');
+  panel.classList.toggle('collapsed');
+});
+
+document.getElementById('graphTitle').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const panel = document.getElementById('graphPanel');
+  panel.classList.toggle('collapsed');
+});
+
+document.getElementById('statsDisplay').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const stats = document.getElementById('statsDisplay');
+  stats.classList.toggle('collapsed');
+});
+
+// Mouse/touch interaction
+canvas.addEventListener("pointerdown", e => {
+  canvas.setPointerCapture(e.pointerId);
+  mouse.down = true;
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+  mouse.px = mouse.x;
+  mouse.py = mouse.y;
+});
+
+canvas.addEventListener("pointermove", e => {
+  mouse.px = mouse.x;
+  mouse.py = mouse.y;
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+});
+
+canvas.addEventListener("pointerup", () => {
+  mouse.down = false;
+});
+
+// Main update loop
+function update() {
+  time += 0.05;
+  
+  ctx.fillStyle = '#0a0a1a';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  
+  // Gradient background
+  const gradient = ctx.createRadialGradient(
+    canvas.width / 2, canvas.height / 3, 0,
+    canvas.width / 2, canvas.height / 3, canvas.height
+  );
+  gradient.addColorStop(0, 'rgba(0, 80, 150, 0.1)');
+  gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  
+  // Update and draw objects
+  objects.forEach((obj, index) => {
+    obj.update();
+    obj.draw();
+    
+    // Mouse interaction
+    if (mouse.down && obj.x !== undefined) {
+      const dist = Math.hypot(obj.x - mouse.x, obj.y - mouse.y);
+      if (dist < 50) {
+        const fx = (mouse.x - mouse.px) * 2;
+        const fy = (mouse.y - mouse.py) * 2;
+        obj.applyForce(fx, fy);
+      }
+    }
+    
+    // Object-object collisions (simplified and fixed)
+    for (let j = index + 1; j < objects.length; j++) {
+      const other = objects[j];
+      if (obj.x && other.x) {
+        const dx = other.x - obj.x;
+        const dy = other.y - obj.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const minDist = (obj.radius || obj.width/2 || obj.bobRadius) + (other.radius || other.width/2 || other.bobRadius);
+        
+        if (dist < minDist && dist > 0.1) {
+          // Normalize collision vector
+          const nx = dx / dist;
+          const ny = dy / dist;
+          
+          // Separate objects
+          const overlap = minDist - dist;
+          const separationX = nx * overlap * 0.5;
+          const separationY = ny * overlap * 0.5;
+          
+          obj.x -= separationX;
+          obj.y -= separationY;
+          other.x += separationX;
+          other.y += separationY;
+          
+          // Calculate relative velocity
+          if (obj.oldX !== undefined && other.oldX !== undefined) {
+            const vx1 = obj.x - obj.oldX;
+            const vy1 = obj.y - obj.oldY;
+            const vx2 = other.x - other.oldX;
+            const vy2 = other.y - other.oldY;
+            
+            const relVx = vx1 - vx2;
+            const relVy = vy1 - vy2;
+            
+            // Velocity along collision normal
+            const velAlongNormal = relVx * nx + relVy * ny;
+            
+            // Don't resolve if velocities are separating
+            if (velAlongNormal < 0) {
+              // Calculate impulse scalar
+              const restitution = Math.min(bounce, 0.9);
+              const impulse = -(1 + restitution) * velAlongNormal * 0.8;
+              const impulseX = impulse * nx;
+              const impulseY = impulse * ny;
+              
+              // Apply impulse with damping
+              obj.oldX += impulseX * 0.9;
+              obj.oldY += impulseY * 0.9;
+              other.oldX -= impulseX * 0.9;
+              other.oldY -= impulseY * 0.9;
+            }
+          }
+          
+          sparkles.push(new Sparkle((obj.x + other.x) / 2, (obj.y + other.y) / 2));
+        }
+      }
+    }
+  });
+  
+  // Update sparkles
+  for (let i = sparkles.length - 1; i >= 0; i--) {
+    sparkles[i].update();
+    if (sparkles[i].life <= 0) {
+      sparkles.splice(i, 1);
+    } else {
+      sparkles[i].draw();
+    }
+  }
+  
+  updateStats();
+  requestAnimationFrame(update);
+}
+
+// Start
+init();
+changeLesson('gravity');
+update();
+
+window.addEventListener("resize", init);
+</script>
+
+</body>
+</html>
